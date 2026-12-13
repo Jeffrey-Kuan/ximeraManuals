@@ -10,14 +10,9 @@
 %% are undefined: LaTeX skips them, the build carries on, and a multiple
 %% choice question comes out on the web page as plain text.
 %%
-%% Use: \usepackage{ximera-components} in xmPreamble.tex, which the class
-%% loads for every page. The file is found because the build puts the
-%% folder latex/ on TeX's search path (.github/workflows/deploy.yml).
-%%
-%% Taken from Jeffrey-Kuan/ximera-sandbox (latex/ximera-components.sty),
-%% without the parts that only the sandbox's own web-page settings use.
+%% Use: \usepackage{ximera-components} in the preamble (src/preamble.tex).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{ximera-components}[2026/12/01 v1.0 Load the Ximera component packages]
+\ProvidesPackage{ximera-components}[2026/11/20 v1.0 Load the Ximera component packages]
 
 %% For the web page the class copies every \newcommand made in the preamble
 %% into the page, for MathJax.  That is meant for the author's own macros.
@@ -41,6 +36,62 @@ free-response,hint,foldable,proof,dialogue,verbatim,video,xkcd\do{%
     {\PackageWarningNoLine{ximera-components}%
        {ximera-\xmcomp@pkg.sty is not installed; skipped}}%
 }
+
+%% Words used on the web page by xm-a11y.4ht (accessibility of foldable,
+%% expandable, accordion, hint, theorems and footnotes; applied through
+%% ximera-components.4ht).  Change them with \renewcommand in the preamble,
+%% after \usepackage{ximera-components}.
+\newcommand{\xmaHintWord}{Hint}
+\newcommand{\xmaFootnoteWord}{Footnote}
+\newcommand{\xmaExpandableWord}{This is an expandable}
+%% The name a screen reader gives the drop-down list of \wordChoice.
+\newcommand{\xmaWordChoiceWord}{Choose the missing word}
+
+%% Problem numbers in the PDF (problem, exercise, question, exploration).
+%% The class works out a problem's number inside the label of a list item
+%% (\item[Problem \problemNumber]), creating and stepping counters while the
+%% label is being typeset. Two things went wrong:
+%%   * a \label inside a problem got an older number (\stepcounter, not
+%%     \refstepcounter), so \ref to the first problem said "2";
+%%   * from TeX Live 2026 on, a \label right after \begin{problem} makes
+%%     LaTeX expand the item's label, and creating a counter in the middle
+%%     of that fails ("Missing \endcsname inserted"): no PDF at all.
+%% Here the number is worked out before the item and registered for \label.
+%% It is numbered as on the web page (latex/xm-a11y.4ht): each kind on its
+%% own (Problem 1, 2, ...; Exercise 1, 2, ...) straight through the page, a
+%% problem inside a problem included (the class numbered that one 3.1).
+%% With tagging (TeX Live 2026), a \label right after an \item[...] refers
+%% to the item's whole label ("Problem 1"), so \ref printed "Problem
+%% Problem 1". So the paragraph is started right after the item (as the
+%% first text of the problem would do anyway), and the number is registered
+%% again after it.
+%% The web page does not use this code.
+\ifdefined\problemEnvironmentStart
+  %% #1 is the name of the environment (problem, exercise, ...).
+  \newcommand{\xmcomp@problemnumber}[1]{%
+    \@ifundefined{c@xmcompQ@#1}{\newcounter{xmcompQ@#1}}{}%
+    \refstepcounter{xmcompQ@#1}%
+    \edef\xmcomp@probnum{\arabic{xmcompQ@#1}}%
+    \let\@currentlabel\xmcomp@probnum}
+  \renewcommand{\problemEnvironmentStart}[2]{%
+    \stepcounter{problem@Depth}%
+    \def\spaceatend{#1}%
+    \xmcomp@problemnumber{#1}%
+    \begin{trivlist}%
+    \item[\hskip\labelsep\sffamily\bfseries\GetTranslation{#2} \xmcomp@probnum]%
+    \leavevmode
+    \let\@currentlabel\xmcomp@probnum
+    \slshape\ignorespaces}%
+\fi
+
+%% For latex/xm-links.4ht: on the web page, \label writes to the .aux file
+%% what kind of thing it names (section, equation, ...), as \xmlk@type.
+%% Defined here, for the PDF as well, because the .aux file is read before
+%% the web page's own settings are.
+\providecommand{\xmlk@type}[2]{\global\@namedef{xmlk@t@#1}{#2}}
+%% ... and the environment it is in (lemma, problem, ...), as \xmlk@env:
+%% the link's spoken name ("Lemma 1") comes from it.
+\providecommand{\xmlk@env}[2]{\global\@namedef{xmlk@e@#1}{#2}}
 
 \let\@argdef\xmcomp@savedargdef
 \endinput

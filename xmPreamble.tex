@@ -6,11 +6,20 @@
 }
 \makeatother      %% make "@" an other-character
 
+%% MathML intent for screen readers: \xmunits, \xmabs, \xmpoint and the
+%% other \xm... commands. The file is latex/xmintent.sty, found when latex/
+%% is on TeX's search path (as in the website build); elsewhere this line
+%% does nothing.
+\IfFileExists{xmintent.sty}{\usepackage{xmintent}}{}
+
 %% The interactive pieces of Ximera: \answer, multipleChoice, selectAll,
 %% wordChoice, hint, foldable, \youtube and the rest. Without this line they
-%% are undefined on the web pages and come out as plain text. The file is
-%% latex/ximera-components.sty, found when latex/ is on TeX's search path (as
-%% in the website build); elsewhere this line does nothing.
+%% are undefined on the web pages and come out as plain text. It also brings
+%% in the accessibility of the web page (latex/ximera-components.4ht:
+%% headings for theorems and problems, foldable, expandable, hint,
+%% footnotes, links, tables). The file is latex/ximera-components.sty, found
+%% when latex/ is on TeX's search path (as in the website build); elsewhere
+%% this line does nothing.
 \IfFileExists{ximera-components.sty}{\usepackage{ximera-components}}{}
 
 

@@ -1,0 +1,33 @@
+/* Added to the end of dist/ximera.css by the website build.
+   .github/page-structure.pl changes which element some text is (the title
+   becomes h1, a part name h2, and so on).  These rules keep the pages looking
+   as they did.  Remove this file together with the script. */
+
+/* The title of a page, now shown as its h1 above the abstract. */
+h1.ximera-title {
+  margin-top: 0.6em;
+}
+
+/* Course page: a part name was h1 and is h2. */
+h2.card.part {
+  font-size: 2em;
+}
+
+/* Course page: on a card the chapter name was h2 and is h3 (h2 in a course
+   without parts); the abstract was h3 and is a paragraph. */
+a.activity .activity-title {
+  font-family: var(--chrome-font-sans);
+  margin: 0 0 0.25rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--chrome-ink);
+}
+a.activity .activity-abstract {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--chrome-muted);
+  font-family: var(--chrome-font-sans);
+}

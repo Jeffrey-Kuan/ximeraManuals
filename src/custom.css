@@ -1,0 +1,382 @@
+/* Site-specific styling. The build adds this file to the end of ximera.css,
+   so rules here override the Ximera defaults. Edit freely. */
+
+/* Never let a picture be wider than the text column. */
+.image-environment img,
+.figure img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Rainbow frame around a figure that has a picture, a caption and alt text
+   (the "Show Alt Text" block that \xmalt produces). The frame is only as
+   wide as the picture; the caption and alt text wrap to fit inside it. */
+.figure:has(img, object, svg):has(.caption):has(details) {
+  border: 8px solid;
+  border-image: linear-gradient(
+      90deg, #e40303, #ff8c00, #ffed00, #008026, #24408e, #732982
+    ) 1;
+  padding: 1em;
+  margin: 1.5em auto;
+  width: min-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+/* Inside a frame the picture sets the frame's width, so cap it against the
+   window instead of against the frame. */
+.figure:has(.caption):has(details) img {
+  max-width: min(80vw, 600px);
+}
+
+/* The build draws a horizontal line above and below every figure. Hide them. */
+hr.figure,
+hr.endfigure {
+  display: none;
+}
+
+/* Alt text from \xmalt: left-aligned, both the "Show Alt Text" toggle and
+   the text it reveals, even where the picture around it is centred. */
+.image-environment details,
+.figure details {
+  text-align: left;
+}
+
+/* ---- Answer boxes and screen readers (goes with static/answer-a11y.js) ---- */
+
+/* Stock Ximera clips whatever hangs below displayed math, which cuts off the
+   preview shown while typing an answer. Displayed math must stay able to
+   scroll sideways (a wide matrix of answer boxes needs it), so the clipping
+   cannot simply be switched off. Instead, when the math holds an answer box,
+   the block is made taller at the bottom so the preview is inside it, and
+   pulled back up by the same amount so nothing around it moves. */
+.mathjax-block:has(.ximera-input-group),
+.mathjax-env:has(.ximera-input-group) {
+  padding-bottom: 4.5em;
+  margin-bottom: -3.6em;
+}
+
+/* Answer boxes inside a matrix: Ximera makes every box at least 10em wide,
+   which makes even a small matrix very wide. Entries are short, so allow
+   narrower boxes there. */
+mjx-mtd [id^="ximera-placeholder"] {
+  min-width: 6.5em !important;
+}
+
+/* The line written after an answer is checked. */
+.ximera-answer-feedback {
+  display: block;
+  margin: 0.5em 0;
+  font-weight: bold;
+  text-align: left;
+}
+.ximera-answer-feedback math { font-weight: normal; font-size: 1.1em; }
+.ximera-answer-feedback[data-kind="correct"]   { color: #2e7d32; }
+.ximera-answer-feedback[data-kind="incorrect"] { color: #b00020; }
+
+/* Present for screen readers, not shown on screen. */
+.ximera-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* \xmblank: a line for the student to write on. */
+.xmblank {
+  display: inline-block;
+  height: 1em;
+  border-bottom: 1px solid currentColor;
+  vertical-align: baseline;
+}
+
+/* The link from a page to its tagged PDF. */
+.tagged-pdf-link { font-size: 0.9em; text-align: right; margin: 0 0 0.5em; }
+
+/* \underline{...} in text (and \uline, \ul from the ulem and soul packages).
+   The conversion marks the words; these rules draw the line. */
+.underline, .uline, .textul { text-decoration: underline; }
+
+/* Multiple choice and select-all: the real radio button or checkbox that
+   static/choice-a11y.js puts in each choice, and its label. The row keeps Ximera's look; the focus outline
+   moves from the row's old hand-made role to the row holding the focused
+   radio button. */
+.multiple-choice .xm-choice-input,
+.select-all .xm-choice-input {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  margin: 0 0.7em 0 0;
+  cursor: pointer;
+}
+.multiple-choice .xm-choice-label,
+.select-all .xm-choice-label {
+  flex: 1;
+  cursor: pointer;
+}
+.multiple-choice .choice:focus-within,
+.select-all .choice:focus-within {
+  outline: var(--ximera-focus-ring, 2px solid #1a5fb4);
+  outline-offset: var(--ximera-focus-ring-offset, 2px);
+  z-index: 1;
+}
+.multiple-choice .xm-choice-input:disabled,
+.select-all .xm-choice-input:disabled,
+.multiple-choice .xm-choice-input:disabled + .xm-choice-label,
+.select-all .xm-choice-input:disabled + .xm-choice-label {
+  cursor: default;
+}
+
+/* Ximera draws a box of its own (the character "☐", or "☑" when chosen) in
+   front of each select-all choice. Once the real checkbox is there, that
+   makes two boxes per choice; keep only the real one. */
+.select-all .choice:has(.xm-choice-input)::before {
+  content: none;
+}
+
+/* \wordChoice, the drop-down list inside a sentence (goes with
+   static/word-choice-a11y.js). */
+
+/* The choice the arrow keys or the pointer are on. */
+.ximera-word-option.xm-active {
+  background: #dfe9ff;
+  outline: 2px solid #1a5fb4;
+  outline-offset: -2px;
+}
+
+/* Right and wrong are otherwise shown by colour alone. Add a mark. */
+.word-choice[data-state~="correct"] .ximera-word-select__arrow,
+.word-choice[data-state~="attempted"] .ximera-word-select__arrow {
+  font-size: 0.85em;
+  opacity: 1;
+}
+.word-choice[data-state~="correct"] .ximera-word-select__arrow::before { content: "\2713\00a0"; }
+.word-choice[data-state~="attempted"] .ximera-word-select__arrow::before {
+  content: "\2717\00a0";
+  color: var(--ximera-color-incorrect, #c62828);
+}
+
+/* ---- foldable, expandable, accordion, hint, theorem headings ----
+   Markup from latex/xm-a11y.4ht, behaviour from static/collapse-a11y.js. */
+
+/* expandable, accordion-item, hint: a heading holding a button, then the
+   panel. The heading's level varies, so nothing here names h3 or h4. */
+.accordion { margin: 0.8em 0; }
+.accordion-header {
+  margin: 0.4em 0 0;
+  font-size: 1em;
+  font-weight: 600;
+}
+.xm-accordion-button {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.4em 0.7em;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: #f4f4f4;
+  border: 1px solid var(--ximera-color-neutral-border, #bbb);
+  border-radius: var(--ximera-radius, 4px);
+  cursor: pointer;
+}
+.xm-accordion-button::before {
+  content: "\25b6";
+  font-size: 0.7em;
+  transition: transform 0.15s;
+}
+.xm-accordion-button[aria-expanded="true"]::before { transform: rotate(90deg); }
+.xm-accordion-button:hover { background: #e9eef5; }
+.xm-accordion-button:focus-visible {
+  outline: var(--ximera-focus-ring, 2px solid #1a5fb4);
+  outline-offset: var(--ximera-focus-ring-offset, 2px);
+}
+.accordion-item {
+  padding: 0.5em 0 0.5em 1em;
+  margin: 0 0 0.6em 0.5em;
+  border-left: 3px solid var(--ximera-color-neutral-border, #bbb);
+}
+
+/* A closed panel keeps its box (so that find-in-page can open it); take
+   away the padding and line that would otherwise show as a stub. */
+.accordion-item[hidden] {
+  padding-top: 0;
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-left-color: transparent;
+}
+
+/* foldable: a native <details>, open at first; \unfoldable is its summary. */
+.foldable-details {
+  border-left: 3px solid var(--ximera-color-neutral-border, #bbb);
+  padding: 0.25em 0 0.25em 1em;
+  margin: 0.75em 0;
+}
+.foldable-details > summary { cursor: pointer; }
+.foldable-details > summary:focus-visible {
+  outline: var(--ximera-focus-ring, 2px solid #1a5fb4);
+  outline-offset: var(--ximera-focus-ring-offset, 2px);
+}
+
+/* Theorem-like environments: the name ("Theorem") is now a real heading at
+   the start of the box. Switch off the name that Ximera prints with CSS, and
+   make the heading look like it did: bold, on the same line as the text. */
+.theorem-like:has(> .theorem-like-heading)::before { content: none; }
+.theorem-like > .theorem-like-heading {
+  display: inline;
+  margin: 0 0.4em 0 0;
+  font-family: var(--ximera-font-sans, sans-serif);
+  font-size: 0.95em;
+  font-weight: 700;
+}
+.theorem-like > .theorem-like-heading::after { content: "."; }
+.theorem-like > .theorem-like-heading:has(~ .theorem-like-title) { margin-right: 0; }
+.theorem-like > .theorem-like-heading:has(~ .theorem-like-title)::after { content: none; }
+
+/* Problem, exercise, question, exploration: the same. The word is a real
+   heading (latex/xm-a11y.4ht), with the problem's number ("Problem 3").
+   Switch off the word that Ximera prints with CSS, and make the heading
+   look like that word did. */
+.problem-environment:has(> .problem-heading)::before { content: none; }
+.problem-environment > .problem-heading {
+  display: inline;
+  margin: 0 0.4em 0 0;
+  font-family: var(--ximera-font-sans, sans-serif);
+  font-size: 0.95em;
+  font-weight: 700;
+  color: var(--ximera-color-env-problem);
+}
+.problem-environment > .problem-heading::after { content: "."; }
+
+/* ---- tables (latex/xm-table.4ht) ---- */
+table.tabularray caption {
+  caption-side: top;
+  padding: 0 0 0.4em;
+  font-weight: 600;
+  text-align: left;
+}
+/* The summary: under the caption, in ordinary type. */
+table.tabularray .xm-table-summary {
+  display: block;
+  font-weight: normal;
+  font-size: 0.9em;
+}
+table.tabularray th,
+table.tabularray td { padding: 0.25em 0.6em; }
+table.tabularray th { font-weight: 600; background: #f4f4f4; }
+
+/* The blue of the Check button, the "?" button of an answer box and the
+   other things Ximera draws in its main colour. Ximera's own blue, #2196f3,
+   gives white text on it a contrast of 3.1 to 1, and the button 2.9 to 1
+   against the page: both under what WCAG asks (4.5 for text, 3 for the
+   outline of a control). These give 6.3 and 5.9; with the pointer on the
+   button, 8.8 and 8.2. */
+:root {
+  --ximera-color-primary: #1a5fb4;
+  --ximera-color-primary-hover: #134a8e;
+}
+
+/* \wordChoice with nothing chosen yet. The box is filled almost like the
+   page, so its border is what shows that it is a control; Ximera's grey
+   gives 2.7 to 1 against the page, under the 3 to 1 that WCAG asks. This
+   grey gives 4.3. The small arrow gets darker with it. The red and green
+   borders of a checked answer are set by more specific rules and stay. */
+.word-choice .ximera-word-select {
+  border-color: #767676;
+}
+.word-choice .ximera-word-select__arrow {
+  opacity: 0.8;
+}
+
+/* selectAll: a square box, as is usual for "more than one answer", where
+   the browser's own checkbox has rounded corners. The box is still the
+   real checkbox (keyboard and screen reader are unchanged); only its
+   drawing is replaced. */
+.select-all .xm-choice-input {
+  -webkit-appearance: none;
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  border: 2px solid #555;
+  border-radius: 0;
+  background: #fff;
+}
+.select-all .xm-choice-input:checked {
+  background: #1a5fb4;
+  border-color: #1a5fb4;
+}
+/* The check mark: two sides of a small rectangle, turned 45 degrees. */
+.select-all .xm-choice-input:checked::after {
+  content: "";
+  width: 0.28em;
+  height: 0.58em;
+  margin-top: -0.12em;
+  border: solid #fff;
+  border-width: 0 0.15em 0.15em 0;
+  transform: rotate(45deg);
+}
+/* Can no longer be changed (the question is solved). */
+.select-all .xm-choice-input:disabled {
+  border-color: #767676;
+}
+.select-all .xm-choice-input:disabled:checked {
+  background: #767676;
+}
+/* Windows high contrast mode replaces all colours; let it draw its own box. */
+@media (forced-colors: active) {
+  .select-all .xm-choice-input {
+    -webkit-appearance: auto;
+    appearance: auto;
+  }
+  .select-all .xm-choice-input:checked::after { content: none; }
+}
+
+/* No scroll bar on displayed formulas. Ximera gives the box around each one
+   "overflow: auto"; a numbered formula reaches the box's right edge (its
+   number sits there), and MathJax's "?" button, shown when the formula has
+   the keyboard focus, sticks out past it, so a scroll bar appeared (on
+   Windows; a Mac hides it). */
+.ximera-content .mathjax-env,
+.ximera-content .mathjax-block {
+  overflow: visible;
+}
+
+/* Proofs and problems. Ximera's "margin: 1em 0" for them cancels the
+   centering of the text column, so they sat to the left of it. And a proof
+   had no "Proof." at its start. Both as in the PDF. */
+.ximera-content:not([data-xourse-layout]) > .theorem-like.proof,
+.ximera-content:not([data-xourse-layout]) > .problem-environment {
+  margin-left: auto;
+  margin-right: auto;
+}
+.theorem-like.proof::before {
+  content: "Proof.";
+  font-family: inherit;
+  font-size: 1em;
+  font-style: italic;
+  font-weight: 400;
+  margin-right: 0.4em;
+}
+
+/* Problem boxes: Ximera's blue (#1976d2) on the box's background is 4.3:1,
+   below the 4.5:1 that WCAG AA asks of text this size. A slightly darker
+   blue is 5.4:1 there and looks almost the same. */
+:root {
+  --ximera-color-env-problem: #1565c0;
+}
+
+/* The title of a page is its h1 and the other headings are one level higher
+   than tex4ht writes them (h2 for a section, ...; .github/page-structure.pl).
+   Ximera's rule for "body h4" would now reach the heading of a theorem,
+   which used to be h5: keep its line height as it was. */
+h4.theorem-like-heading {
+  line-height: inherit;
+}

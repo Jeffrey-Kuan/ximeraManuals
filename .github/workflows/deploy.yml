@@ -17,6 +17,16 @@
 #              AWS_REGION    the bucket's region, e.g. us-east-2
 #              S3_PREFIX     optional folder inside the bucket, e.g. ximera-manuals
 
+# Accessibility. The files latex/*.4ht, latex/xmintent.sty,
+# latex/ximera-components.sty, static/*-a11y.js, src/custom.css,
+# src/intent.cfg, .github/multline.pl, .github/svg-names.pl and
+# TailorSwiftBot_Dec_2026/ are copies of the ones in
+# github.com/Jeffrey-Kuan/ximera-sandbox, where they are developed and
+# tested. Change them there first and copy them here again, so that the two
+# do not drift apart. The steps below that use them are the sandbox's steps,
+# adapted to this repository (sources at the top level, pages not named
+# main.html).
+
 name: Build and deploy
 
 on:
@@ -41,6 +51,11 @@ jobs:
     container:
       image: texlive/texlive:latest
     timeout-minutes: 60
+    # In a container GitHub runs steps with sh, which lacks things the steps
+    # below use (${GITHUB_SHA::7}).
+    defaults:
+      run:
+        shell: bash
 
     steps:
       - uses: actions/checkout@v4
@@ -78,6 +93,20 @@ jobs:
           sed -i "/\$('img\[src\]').each((_, el) => rewrite(el, 'src'));/d" "$f"
           if grep -q "img\[src\]').each((_, el) => rewrite" "$f"; then echo "image-link patch did not apply"; exit 1; fi
 
+      # MathML intent for screen readers. src/intent.cfg holds a MathJax
+      # configuration that defines the commands of latex/xmintent.sty
+      # (\xmunits, \xmabs, \xmpoint, ...) and the two building blocks
+      # \MathMLintent and \MathMLarg, switches on MathJax's assistive
+      # MathML, and loads static/answer-a11y.js on every page. ximera.cfg
+      # comes from the @ximera/core package, so the lines are inserted into
+      # the installed copy, just before \begin{document}.
+      - name: Add MathML intent configuration
+        run: |
+          f=node_modules/@ximera/core/latex/dist/ximera.cfg
+          awk 'FNR==NR{a[n++]=$0; next} /^\\begin\{document\}/{for(i=0;i<n;i++) print a[i]} {print}' src/intent.cfg "$f" > "$f.new"
+          mv "$f.new" "$f"
+          grep -q "xmintent" "$f"
+
       # The web build cannot read the size of a PNG or JPG by itself. Without
       # a .xbb file next to the picture it assumes the picture is square, which
       # distorts it. Create the missing .xbb files; ones committed to the
@@ -89,12 +118,131 @@ jobs:
           done
           echo "size files present: $(find . -path ./node_modules -prune -o -name '*.xbb' -print | wc -l)"
 
-      # latex/ holds style files written for this manual
-      # (ximera-components.sty, loaded by xmPreamble.tex). The build puts its
-      # own folder first on TeX's search path and keeps what is already in
-      # TEXINPUTS; the colon at the end keeps the standard TeX Live folders.
+      # latex/ holds the style files that xmPreamble.tex loads
+      # (ximera-components.sty, xmintent.sty) and the accessibility settings
+      # for the web page (ximera-components.4ht, xm-a11y.4ht, xm-links.4ht,
+      # xm-table.4ht). The build puts its own folder first on TeX's search
+      # path and keeps what is already in TEXINPUTS; the colon at the end
+      # keeps the standard TeX Live folders.
       - name: Build site
         run: TEXINPUTS="$PWD/latex//:" npm run build
+
+      # Every page carries an inline rule, ".image-environment img { width:
+      # unset; }", which makes the browser ignore the size given in LaTeX
+      # (\includegraphics[width=...]) and show pictures at full size. Remove
+      # it so the LaTeX size applies; src/custom.css keeps pictures from being
+      # wider than the text.
+      - name: Let picture sizes from LaTeX apply
+        run: |
+          find dist -name '*.html' -exec sed -i 's/\.image-environment img { width: unset; }//' {} +
+          echo "pages still carrying the rule: $(grep -rl --include='*.html' 'image-environment img { width: unset; }' dist | wc -l)"
+
+      # MathJax breaks a formula that is too wide for the column into lines
+      # (src/intent.cfg), but not inside a multline. Make each multline
+      # block an equation (.github/multline.pl): it keeps its one number,
+      # and its \\ still starts a new line.
+      - name: Let wide multline formulas break into lines
+        run: |
+          find dist -name '*.html' -exec perl -0pi .github/multline.pl {} +
+
+      # Each TikZ picture is put in the page as an <svg> with its own fonts
+      # and classes, all with the same names (cmr10, f2, ...); with two
+      # pictures on one page they collide and letters take the wrong font.
+      # Give each picture's names an ending of their own. A workaround for
+      # tex4npm 2.0.0 (see .github/svg-names.pl).
+      - name: Keep each picture's fonts apart
+        run: |
+          find dist -name '*.html' -exec perl -0pi .github/svg-names.pl {} +
+
+      # The accessibility styles (src/custom.css), and the styles that go
+      # with the page structure step below (.github/page-structure.css).
+      # Appending them to the bundled stylesheet puts these rules last, so
+      # they override the Ximera defaults.
+      - name: Add custom CSS
+        run: |
+          printf '\n/* ---- src/custom.css ---- */\n' >> dist/ximera.css
+          cat src/custom.css >> dist/ximera.css
+          printf '\n/* ---- .github/page-structure.css ---- */\n' >> dist/ximera.css
+          cat .github/page-structure.css >> dist/ximera.css
+
+      # \desmos{...} and \geogebra{...} become an <iframe> without a title, so
+      # a screen reader announces only "frame". Give each one a name.
+      - name: Name embedded Desmos and GeoGebra frames
+        run: |
+          find dist -name '*.html' -exec sed -i -E \
+            -e 's#<iframe src="https://www\.desmos\.com/calculator/#<iframe title="Desmos graph" src="https://www.desmos.com/calculator/#g' \
+            -e 's#<iframe src="https://www\.desmos\.com/3d/#<iframe title="Desmos 3D graph" src="https://www.desmos.com/3d/#g' \
+            -e 's#<iframe scrolling="no" src="https://www\.geogebra\.org/#<iframe title="GeoGebra applet" scrolling="no" src="https://www.geogebra.org/#g' {} +
+
+      # The helper scripts for screen readers (static/*-a11y.js: answer
+      # boxes, choices, the Check button, drop-down lists, collapsible
+      # panels, alt text, links, math). Everything under static/ is copied
+      # into the site as it is, next to ximera.js; a folder there must not
+      # share its name with a folder of chapters.
+      - name: Add the helper scripts
+        run: |
+          cp -R static/. dist/
+          echo "static files added: $(find static -type f | wc -l)"
+
+      # A browser may go on using its old copy of a helper script
+      # (answer-a11y.js, links-a11y.js, ...) after the site has changed; a
+      # hard reload does not always fetch scripts that are loaded by other
+      # scripts. So each place that loads one gets this build's commit in
+      # the address ('links-a11y.js' becomes 'links-a11y.js?v=6b17641'): a
+      # new build is a new address, which no browser has a copy of.
+      - name: Give the helper scripts a new address for each build
+        run: |
+          v=${GITHUB_SHA::7}
+          find dist \( -name '*.html' -o -name '*-a11y.js' \) -exec sed -i "s/\(-a11y\.js\)'/\1?v=$v'/g" {} +
+          grep -rq --include='*.html' "answer-a11y.js?v=$v'" dist
+          grep -q "math-a11y.js?v=$v'" dist/answer-a11y.js
+
+      # A tagged, accessible PDF of every chapter, made from the same .tex
+      # file as its web page (.github/tagged-pdf.sh). The PDF is published
+      # next to the page, as <folder>/<chapter>.pdf, and the page gets a
+      # link to it. A chapter is a page that is part of a course, that is,
+      # one with a copy inside a course folder (dist/<course>/<folder>/).
+      # This works on a copy of the sources, so the web build's files are
+      # not touched. Four chapters are compiled at a time. A chapter that
+      # does not compile is reported and skipped; it never stops the website.
+      - name: Build tagged PDFs
+        env:
+          PAGE_LANGUAGE: en
+        run: |
+          root=$PWD
+          work=$(mktemp -d)
+          tar -cf - --exclude=./node_modules --exclude=./dist --exclude=./.git --exclude=./.tex4npm . | tar -xf - -C "$work"
+          export TEXINPUTS="$root/.tex4npm/texmf//:$root/latex//:$root/TailorSwiftBot_Dec_2026//:"
+          for page in dist/*/*/*.html; do
+            name=$(basename "$page" .html); folder=$(basename "$(dirname "$page")")
+            if [ -f "$folder/$name.tex" ] && [ -f "dist/$folder/$name.html" ]; then echo "$folder $name"; fi
+          done | sort -u > "$work/chapters"
+          echo "chapters: $(wc -l < "$work/chapters")"
+          xargs -P 4 -L 1 bash "$root/.github/tagged-pdf.sh" "$work" "$root/dist" < "$work/chapters"
+          # A link from each page to its PDF: the page itself, and its copy
+          # inside the course folder.
+          made=0
+          while read -r folder name; do
+            [ -f "dist/$folder/$name.pdf" ] || continue
+            made=$((made+1))
+            for page in "dist/$folder/$name.html" dist/*/"$folder/$name.html"; do
+              [ -f "$page" ] || continue
+              case "$page" in
+                "dist/$folder/$name.html") href="$name.pdf" ;;
+                *) href="../../$folder/$name.pdf" ;;
+              esac
+              # On a page with the table of contents beside it, the link
+              # goes at the start of the text column; put straight into
+              # <main> there, it falls outside the two columns and is not
+              # seen.
+              if grep -q '<div class="xourse-body">' "$page"; then
+                sed -i "s|\\(<div class=\"xourse-body\">\\)|\\1<p class=\"tagged-pdf-link\"><a href=\"$href\">This page as a tagged PDF</a></p>|" "$page"
+              else
+                sed -i "s|\\(<main class=\"ximera-content\"[^>]*>\\)|\\1<p class=\"tagged-pdf-link\"><a href=\"$href\">This page as a tagged PDF</a></p>|" "$page"
+              fi
+            done
+          done < "$work/chapters"
+          echo "tagged PDFs made: $made of $(wc -l < "$work/chapters")"
 
       # The build has no start page. Send visitors of the site's address to
       # the course page.
@@ -103,6 +251,26 @@ jobs:
           if [ ! -f dist/index.html ]; then
             printf '%s\n' '<!DOCTYPE html>' '<html lang="en"><head><meta charset="utf-8">' '<title>Ximera User Manual</title>' '<meta http-equiv="refresh" content="0; url=ximeraUserManual.html">' '</head><body><p><a href="ximeraUserManual.html">Ximera User Manual</a></p></body></html>' > dist/index.html
           fi
+
+      # Page structure for screen readers (WCAG 1.3.1, 2.4.6, 3.1.1). The
+      # Ximera packages write headings at levels that do not fit together;
+      # .github/page-structure.pl corrects the built pages:
+      #   * every page says what language it is in (<html lang="en">);
+      #   * the title of a page, which Ximera writes hidden, becomes the
+      #     page's <h1>, shown above the abstract;
+      #   * a section is <h2> (tex4ht writes \section as <h3>), and the
+      #     headings of theorems, problems and hints move up with it;
+      #   * on the course page a part is <h2> and a chapter <h3>;
+      #   * the part names in the table of contents beside a chapter are
+      #     labels, not headings.
+      # check-headings.pl then fails the build if a page has no language,
+      # not exactly one <h1>, or a skipped heading level.
+      - name: Page language, title and heading levels
+        env:
+          PAGE_LANGUAGE: en
+        run: |
+          find dist -name '*.html' -exec perl -0777 -pi .github/page-structure.pl {} +
+          find dist -name '*.html' -exec perl .github/check-headings.pl {} +
 
       - name: Sanity check
         run: |

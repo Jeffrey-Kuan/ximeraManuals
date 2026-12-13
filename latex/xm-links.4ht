@@ -1,0 +1,135 @@
+%% xm-links.4ht
+%%
+%% Cross-references and display math on the web page.
+%%
+%% Applied by ximera-components.4ht, for the web page only (tex4ht); the PDF
+%% is not affected.  The matching script is static/links-a11y.js.
+%%
+%% What changes on the web page:
+%%   * \ref to a section (or subsection, ...) shows the section's number,
+%%     as in the PDF, instead of the name of the label ("sec:intro").
+%%     LaTeX knows that number from the .aux file of the previous pass.
+%%   * \ref and \eqref to an equation are left to static/links-a11y.js:
+%%     MathJax numbers the equations on the page, including each row of an
+%%     align, and the script takes the number and the place from MathJax.
+%%   * \ref to a theorem, lemma, ..., or a problem, exercise, ... shows its
+%%     number, which the page now shows in the heading (latex/xm-a11y.4ht).
+%%   * Each link also gets a name for screen readers that says what it points
+%%     to, as aria-label="Lemma 1": its text is the number alone, so in a
+%%     list of links ("1", "1", "1") a theorem, a problem and an equation
+%%     sounded the same.
+%%   * Text that follows a display (equation, align, \[ \]) in the same
+%%     paragraph is put in a paragraph of its own.  Before, it was loose
+%%     text between two blocks, outside the column of text.
+
+%% ---- what kind of thing each label names ------------------------------------
+%% \label also writes the counter that was last stepped (\@currentcounter:
+%% section, equation, problem, ...) to the .aux file, as \xmlk@type, which
+%% ximera-components.sty defines.  \ref reads it on the next pass.
+\let\xmlk@oldlabel\label
+%% It also writes the environment the label is in (\@currenvir: lemma,
+%% problem, align, ...), as \xmlk@env, for the link's spoken name.
+\renewcommand{\label}[1]{%
+  \xmlk@oldlabel{#1}%
+  \ifdefined\@currentcounter
+    \protected@write\@auxout{}{\string\xmlk@type{#1}{\@currentcounter}}%
+  \fi
+  \protected@write\@auxout{}{\string\xmlk@env{#1}{\@currenvir}}}
+
+%% ---- the word a link's spoken name starts with --------------------------------
+%% Looked up first by the label's environment (a lemma may share the theorem
+%% counter, so the counter cannot tell a lemma from a theorem), then by its
+%% counter (a section's label is in no environment of its own). A label
+%% found in neither gets no spoken name: the link reads as its text, as
+%% before. To add a kind:  \xmlk@word{environment or counter}{Word}
+\def\xmlk@word#1#2{\@namedef{xmlk@w@#1}{#2}}
+\xmlk@word{theorem}{Theorem}       \xmlk@word{lemma}{Lemma}
+\xmlk@word{corollary}{Corollary}   \xmlk@word{proposition}{Proposition}
+\xmlk@word{definition}{Definition} \xmlk@word{conjecture}{Conjecture}
+\xmlk@word{claim}{Claim}           \xmlk@word{fact}{Fact}
+\xmlk@word{axiom}{Axiom}           \xmlk@word{observation}{Observation}
+\xmlk@word{remark}{Remark}         \xmlk@word{example}{Example}
+\xmlk@word{algorithm}{Algorithm}   \xmlk@word{notation}{Notation}
+\xmlk@word{problem}{Problem}       \xmlk@word{exercise}{Exercise}
+\xmlk@word{question}{Question}     \xmlk@word{exploration}{Exploration}
+\xmlk@word{equation}{Equation}     \xmlk@word{figure}{Figure}
+\xmlk@word{table}{Table}           \xmlk@word{footnote}{Footnote}
+\xmlk@word{part}{Part}             \xmlk@word{chapter}{Chapter}
+\xmlk@word{section}{Section}       \xmlk@word{subsection}{Section}
+\xmlk@word{subsubsection}{Section} \xmlk@word{paragraph}{Paragraph}
+\def\xmlk@findword#1{%
+  \ifx\xmlk@wordfound\@empty
+    \@ifundefined{xmlk@w@#1}{}{\edef\xmlk@wordfound{\csname xmlk@w@#1\endcsname}}%
+  \fi}
+
+%% Every kind of label but an equation gets LaTeX's number.  An equation keeps
+%% the label's name until the script replaces it with MathJax's number:
+%% LaTeX's count can differ from MathJax's (an align counts once for LaTeX).
+%%
+%% Under tex4ht the first part of a label's entry in the .aux file reads
+%%   \rEfLiNK{x1-10001}{\csname :autoref\endcsname{section}1}
+%% that is: tex4ht's anchor, then the number. Only the number is used. The
+%% anchor is not reliable as a link target (for a subsection it differs from
+%% the id tex4ht gives the heading), so the link goes to the label's own
+%% anchor, at the start of the section; static/links-a11y.js moves the
+%% focus from there to the heading. Without tex4ht's form, the first part is
+%% the number alone.
+\def\xmlk@first#1#2\@nil{\xmlk@parse#1\rEfLiNK{}{}\@@nil}
+\def\xmlk@parse#1\rEfLiNK#2#3#4\@@nil{%
+  \def\xmlk@pre{#1}%
+  \ifx\xmlk@pre\@empty
+    \def\xmlk@text{#3}%
+  \else
+    \def\xmlk@text{#1}%
+  \fi}
+%% The kind comes from \xmlk@type when the label wrote one. Some labels do
+%% not (a \label after \caption in a figure, for one); then it is read from
+%% tex4ht's own entry, \csname :autoref\endcsname{figure}1, and the label
+%% still gets its number unless it is an equation.
+\def\xmlk@equation{equation}
+\def\xmlk@ifcsname#1#2\@nil{%
+  \ifx\csname#1\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi}
+\def\xmlk@getkind\csname#1\endcsname#2#3\@nil{\def\xmlk@kind{#2}}
+\DeclareRobustCommand{\ref}[1]{%
+  \begingroup
+  \def\xmlk@text{#1}%
+  \def\xmlk@kind{}%
+  \@ifundefined{r@#1}{}{%
+    \expandafter\let\expandafter\xmlk@r\csname r@#1\endcsname
+    \@ifundefined{xmlk@t@#1}%
+      {\expandafter\xmlk@first\xmlk@r\@nil
+       \def\xmlk@kind{}%
+       \ifx\xmlk@text\@empty\else
+         \expandafter\xmlk@ifcsname\xmlk@text\@nil
+           {\expandafter\xmlk@getkind\xmlk@text\@nil}{}%
+       \fi}%
+      {\edef\xmlk@kind{\csname xmlk@t@#1\endcsname}%
+       \expandafter\xmlk@first\xmlk@r\@nil}%
+    \ifx\xmlk@kind\xmlk@equation \def\xmlk@text{#1}\fi}%
+  %% tex4ht's \csname :autoref\endcsname{section} would print "section".
+  \expandafter\def\csname :autoref\endcsname##1{}%
+  %% The spoken name: the word, then the number. An equation's number is
+  %% not known yet (the label's name stands in); static/links-a11y.js
+  %% writes MathJax's number in both the text and the spoken name.
+  \def\xmlk@wordfound{}%
+  \@ifundefined{xmlk@e@#1}{}{\xmlk@findword{\csname xmlk@e@#1\endcsname}}%
+  \xmlk@findword{\xmlk@kind}%
+  \ifx\xmlk@wordfound\@empty
+    \HCode{<a class="reference" href="\##1">}%
+  \else
+    \HCode{<a class="reference" href="\##1" aria-label="}\xmlk@wordfound\HCode{ }\xmlk@text\HCode{">}%
+  \fi
+  \xmlk@text\HCode{</a>}%
+  \endgroup}
+
+%% ---- a paragraph after display math -------------------------------------------
+%% As tex4ht's own settings (html4-math.4ht), but after the display the
+%% paragraph is closed, and text that follows starts a new one, without an
+%% indent.  Nothing changes if the display ends the paragraph.
+\Configure{MathjaxBlock}
+  {\ifvmode\IgnorePar\fi\EndP\HCode{<div class="mathjax-block">}}
+  {\HCode{</div>}\par\ShowPar\IgnoreIndent}
+\Configure{MathjaxEnv}
+  {\ifvmode\IgnorePar\fi\EndP\HCode{<div class="mathjax-env mathjax-\@currenvir">}}
+  {\HCode{</div>}\par\ShowPar\IgnoreIndent}
+\endinput
