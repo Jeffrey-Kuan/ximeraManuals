@@ -184,32 +184,10 @@
 
 
 
-% Fancy TOC
+% The table of contents is made by LaTeX itself. The package tocloft, which
+% styled it here, cannot be used in the tagged PDF: with tagging switched on
+% the compile stopped in its contents heading.
 \renewcommand{\contentsname}{\textsf{Contents}} % Optional: rename "Contents"
-\usepackage{tocloft} 
-\renewcommand{\cfttoctitlefont}{\sffamily\huge\bfseries} % Title font
-\renewcommand{\cftsecfont}{} % Section entries
-\renewcommand{\cftsubsecfont}{\sffamily} % Subsection entries
-% Reduce vertical spacing before each TOC entry
-\setlength{\cftbeforesecskip}{0.2em}      % spacing before \section entries
-\setlength{\cftbeforesubsecskip}{0.15em}  % spacing before \subsection entries
-\setlength{\cftbeforesubsubsecskip}{0.1em}% if you use \subsubsection
-% Dot leaders
-\renewcommand{\cftdotsep}{1}
-
-% Wider layout
-\setlength{\cftsecindent}{0pt}
-\setlength{\cftsecnumwidth}{3em}
-\setlength{\cftsubsecindent}{1.5em}
-\setlength{\cftsubsecnumwidth}{4em}
-% Turn on dot leaders for each level you use
-\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
-\renewcommand{\cftsubsecleader}{\cftdotfill{\cftdotsep}}
-\renewcommand{\cftsubsubsecleader}{\cftdotfill{\cftdotsep}}
-
-% Page numbers in sans serif
-\renewcommand{\cftsecpagefont}{\sffamily}
-\renewcommand{\cftsubsecpagefont}{\sffamily}
 
 
 
