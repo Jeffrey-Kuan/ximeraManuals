@@ -287,6 +287,15 @@ jobs:
           # manual.sty reads .git/refs/heads/main.
           echo "branch being built: ${GITHUB_REF_NAME:-unknown}"
           echo "in the copy, .git/refs/heads holds:"; ls -la "$work/.git/refs/heads/" 2>&1 || true
+          # manual.sty prints the commit on the cover by reading
+          # .git/refs/heads/main. GitHub's checkout has only the branch
+          # being built, so on any other branch that file is missing: write
+          # the commit being built into it, in this temporary copy only.
+          if [ ! -f "$work/.git/refs/heads/main" ] && [ -n "${GITHUB_SHA:-}" ]; then
+            mkdir -p "$work/.git/refs/heads"
+            printf '%s\n' "$GITHUB_SHA" > "$work/.git/refs/heads/main"
+            echo "wrote the commit being built ($GITHUB_SHA) to .git/refs/heads/main in the copy"
+          fi
           while read -r f; do
             cp "$keep/$f" "$work/$f"
             dir=$(dirname "$f"); name=$(basename "$f" .tex)
