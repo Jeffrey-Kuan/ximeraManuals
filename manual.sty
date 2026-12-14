@@ -5,13 +5,25 @@
 \RequirePackage{microtype}   %% the dreaded "AaGg" issue seems to have fixed itself
 \RequirePackage{standalone}
 \RequirePackage[landscape,includehead,includefoot,margin=2cm,headheight=1cm]{geometry}
-\RequirePackage{stix2}
+%% The STIX Two fonts for text and math are set further down, after
+%% mathtools, the LuaLaTeX way (unicode-math). The package stix2, which was
+%% loaded here, sets them up for pdfLaTeX; with LuaLaTeX some math symbols
+%% then came from the wrong place (a minus sign in a subscript printed as
+%% an asterisk, \ldots as section signs).
 \RequirePackage[scale=1.03]{gillius}
 \RequirePackage[scale=.85]{FiraMono}
 %  \renewcommand*\familydefault{\ttdefault} %% Only if the base font of the document is to be typewriter style
-\RequirePackage[T1]{fontenc}
+%% No \RequirePackage[T1]{fontenc}: LuaLaTeX uses Unicode fonts.
 %\RequirePackage{multicol}
 \RequirePackage{mathtools}
+\RequirePackage{unicode-math}
+\setmainfont{STIXTwoText}[
+  Extension      = .otf,
+  UprightFont    = *-Regular,
+  BoldFont       = *-Bold,
+  ItalicFont     = *-Italic,
+  BoldItalicFont = *-BoldItalic]
+\setmathfont{STIXTwoMath-Regular.otf}
 \RequirePackage{pgf}
 \RequirePackage[skip=5pt plus1pt, indent=0pt]{parskip} %% FOR OUR VERTICAL SPACING
 \RequirePackage{fancyhdr}
