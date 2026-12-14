@@ -278,7 +278,9 @@ jobs:
           mkdir -p pdf-logs
           [ -s "$keep/list" ] || { echo "No tagged source."; exit 0; }
           work=$(mktemp -d)
-          tar -cf - --exclude=./node_modules --exclude=./dist --exclude=./.git --exclude=./.tex4npm --exclude=./pdf-logs . | tar -xf - -C "$work"
+          # .git stays in the copy: manual.sty reads the commit for the cover
+          # from it.
+          tar -cf - --exclude=./node_modules --exclude=./dist --exclude=./.tex4npm --exclude=./pdf-logs . | tar -xf - -C "$work"
           export TEXINPUTS="$root/.tex4npm/texmf//:$root/latex//:$root/TailorSwiftBot_Dec_2026//:"
           lualatex --version | head -1
           while read -r f; do
