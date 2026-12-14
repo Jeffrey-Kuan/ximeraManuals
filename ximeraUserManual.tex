@@ -18,6 +18,11 @@
 
 \pdfOnly{\usepackage{manual}}
 
+% In the PDF an answer is a blank to fill in, read by a screen reader as
+% "blank space", as in the PDFs of the single chapters. (This manual is
+% compiled as a handout, where the class prints an answer as dots.)
+\pdfOnly{\renewcommand\handoutAnswerFormat[1]{\MathMLintent{blank-space}{{\underline{\hspace{2em}}}}}}
+
 
 
 
