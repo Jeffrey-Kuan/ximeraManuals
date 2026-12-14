@@ -13,7 +13,8 @@
 //   * a photo (<img>) gets it as its alt attribute;
 //   * a drawing (<svg>) gets role="img" and aria-label;
 //   * Ximera's wrapper around an image, which claims role="img" itself and
-//     points at a label that does not exist, gets the description too.
+//     points at a label that does not exist, stops being an image: the
+//     picture inside it carries the description, once.
 // The "Show Alt Text" block stays as it is.
 //
 // A description is given to the nearest picture before it, and each picture
@@ -62,8 +63,12 @@ function describe(details) {
   if (wrapper) {
     const ref = wrapper.getAttribute('aria-labelledby');
     if (!ref || !document.getElementById(ref)) {
+      // The wrapper says it is an image and points at a label that does
+      // not exist. The picture inside now has the description, so the
+      // wrapper stops being an image: one picture, one description, and
+      // the "Show Alt Text" block is no longer inside an image.
       wrapper.removeAttribute('aria-labelledby');
-      wrapper.setAttribute('aria-label', text);
+      wrapper.removeAttribute('role');
     }
   }
 }
