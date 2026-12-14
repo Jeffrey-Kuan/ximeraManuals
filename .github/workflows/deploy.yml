@@ -300,7 +300,12 @@ jobs:
             cp "$keep/$f" "$work/$f"
             dir=$(dirname "$f"); name=$(basename "$f" .tex)
             ok=yes
-            ( cd "$work/$dir" && latexmk -g -lualatex -interaction=nonstopmode -file-line-error -shell-escape "$name.tex" > "$name.latexmk.txt" 2>&1 ) || ok=no
+            # For now, a diagnosis: from \begin{document} on, LaTeX writes
+            # every conditional it opens and closes to the log
+            # (\tracingifs), to find the one that is left open at the table
+            # of contents. It changes nothing in the PDF. Remove the
+            # -usepretex option once that is found.
+            ( cd "$work/$dir" && latexmk -g -lualatex -usepretex='\AddToHook{begindocument/end}{\tracingifs=1 }' -interaction=nonstopmode -file-line-error -shell-escape "$name.tex" > "$name.latexmk.txt" 2>&1 ) || ok=no
             mkdir -p "pdf-logs/$dir"
             for ext in log latexmk.txt; do
               [ -f "$work/$dir/$name.$ext" ] && cp "$work/$dir/$name.$ext" "pdf-logs/$dir/$name.$ext"
