@@ -351,8 +351,11 @@ XIMERA\quad FORM \quad 75567 \quad GIT \quad COMMIT \quad %\branch(
   % The title box is as wide as the word "Manual" in the current font, so
   % that "User" is flush right against the same edge. It was a fixed 1.1cm,
   % which fits pdfLaTeX's fonts but is too narrow for LuaLaTeX's.
+  % The box is scaled to 8.2cm high (it was 8.7cm): being wider, it stands
+  % taller once it is turned, and at 8.7cm the three lines at the foot of
+  % the cover no longer fitted and went to the next page.
   \settowidth{\xmcoverwidth}{Manual}%
-  {\xmcovernopara\hspace*{-4cm}\rotatebox{15}{\resizebox{!}{8.7cm}{\begin{minipage}{\xmcoverwidth}\raggedleft \xmcovertitle{User\\[-.2cm]\mbox{Manual}}\end{minipage}}}\hfill\par}
+  {\xmcovernopara\hspace*{-4cm}\rotatebox{15}{\resizebox{!}{8.2cm}{\begin{minipage}{\xmcoverwidth}\raggedleft \xmcovertitle{User\\[-.2cm]\mbox{Manual}}\end{minipage}}}\hfill\par}
   
   \begin{center}
     \scalebox{3}{Fowler \textbullet\ Kuan \textbullet\ Nowell \textbullet\ Obbels \textbullet\ Snapp}
