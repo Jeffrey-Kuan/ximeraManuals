@@ -1,7 +1,7 @@
 \documentclass{ximera}
 
 \title{Common issues}
-\author{Bart Snapp}
+\author{Bart Snapp and Jeffrey Kuan}
 
 \begin{document}
 \begin{abstract}
@@ -18,7 +18,8 @@ implement.
 
 
 
-\paragraph{If the SERVE fails} and you are working in a codespace, then you can
+\subsection*{If the SERVE fails}
+If the SERVE fails and you are working in a codespace, then you can
 use \verb|xake| directly to debug your code.
 You can use \verb!pdflatex! to compile and use
 \begin{verbatim}
@@ -32,7 +33,8 @@ slowly moving \verb!\end{document}! down through the document. By starting at
 the top, the file should compile, and then you should be able to locate the
 exact location of the bug.
 
-\paragraph{If a \LaTeX\ package is unsupported} and you need to use it, you can
+\subsection*{If a \LaTeX\ package is unsupported}
+If a \LaTeX\ package is unsupported and you need to use it, you can
 modify \verb!xmScripts/config.txt!, \textbf{note this is subject to change}
 \begin{verbatim}
  # version of Ximera xake container to use (with xmlatex)
@@ -53,10 +55,12 @@ There may be a popup asking you if you wish to do so. If not, you can also click
 bottom left that starts with "Codespaces:" which will open options at the top middle of the screen,
 one of which is the option to rebuild the container.
 
-\paragraph{If codespace is not acting correctly,} you can always ``Delete'' it,
+\subsection*{If codespace is not acting correctly}
+If codespace is not acting correctly, you can always ``Delete'' it,
 and make a new one.
 
-\paragraph{Files in \texttt{xmScripts/}} must be executable. If there is an issue with
+\subsection*{Files in \texttt{xmScripts/}}
+Files in \texttt{xmScripts/} must be executable. If there is an issue with
 permissions, open the codespace and run
 \begin{verbatim}
 chmod +x ~/xmScripts/xmlatex*
@@ -81,7 +85,8 @@ Sometimes there is strange behavior online. If this happens, start by
 good in a private browser, than the issue is due to cookies or browser
 settings.
 
-\paragraph{An svg-viewer missing} error message means that there was a
+\subsection*{svg-viewer missing}
+An svg-viewer missing error message means that there was a
 compilation error that confused Xake. The offending file needs to be
 recompiled. Make a trivial change in the file, and delete all SVG files in the
 directory, then re-serve/publish.
@@ -89,8 +94,8 @@ directory, then re-serve/publish.
 Sometimes Ximera materials look good to instructors and others, but not to some
 individual students.
 
-\paragraph{Ximera refreshes the page when submitting}
-can be caused by several issues, each with a different solution:
+\subsection*{Ximera refreshes the page when submitting}
+This can be caused by several issues, each with a different solution:
 \begin{description}
     \item[Problem:] Poor internet connection
         \begin{description}
@@ -121,7 +126,8 @@ can be caused by several issues, each with a different solution:
         \end{description}
 \end{description}
 
-\paragraph{unknown node type: parser error} message. This sometimes appears
+\subsection*{unknown node type: parser error}
+This message sometimes appears
 rather than the actual rendered mathematics. This is due to
 a
 corruption in the cookies/cache for the browser, and the person
@@ -130,12 +136,13 @@ error need to clear their cache and then reload the page to resolve
 the
 problem.
 
-\paragraph{Difficulty accessing Ximera} is often caused by browser settings.
+\subsection*{Difficulty accessing Ximera}
+Difficulty accessing Ximera is often caused by browser settings.
 The
 easiest solution is usually to try using a different browser. Students seem to
 have the best luck with Chrome, Firefox, or Safari.
 
-\paragraph{Math processing error}
+\subsection*{Math processing error}
 
 This is caused by an error in the browser setting. Two things to try:
 

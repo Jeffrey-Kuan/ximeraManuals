@@ -1,7 +1,7 @@
 \documentclass{ximera}
 
 \title{Select correct answers with \textbackslash{}choice}
-\author{Bart Snapp}
+\author{Bart Snapp and Jeffrey Kuan}
 
 \begin{document}
 \begin{abstract}
@@ -26,8 +26,9 @@ author types in the code. The author marks correct answers with the option
 \choice{SOME-INCORRECT-ANSWER}
 \end{verbatim}
 Now we will discuss each specific environment that uses \verb!\choice!.
-\paragraph{Multiple choice}
-questions, including True/False, are intended for students to select one 
+
+\section*{Multiple choice}
+Multiple choice questions, including True/False, are intended for students to select one 
 correct answer.
 \begin{verbatim}
 \begin{question}
@@ -57,7 +58,8 @@ With \verb!multipleChoice! the student is only able to select one answer before
 submitting. This could be useful for student surveys where every choice is
 marked as correct.
 
-\paragraph{Select all} problems allow the student to select any and all answers
+\section*{Select all}
+Select all problems allow the student to select any and all answers
 before
 submitting.
 \begin{verbatim}
@@ -77,8 +79,8 @@ Select all problems can be very challenging for students. Authors can quickly
 make
 questions that are quite difficult without realizing it.
 
-\paragraph{Word choice}
-problems were designed for inline \textit{words}; however, at this
+\section*{Word choice}
+Word choice problems were designed for inline \textit{words}; however, at this
 point we
 do support math in the choices. We give an example of \verb!\wordChoice! in
 action below:
@@ -113,7 +115,7 @@ $P_1$, $P_2$, and $P_3$ in terms of ``parallel,''
 \end{exercise}
 \end{verbatim}
 It is difficult to have a PDF version of \verb!\wordChoice! (unless you use the
-documentclass option \texttt{wordchoicegiven} so authors should
+documentclass option \texttt{wordchoicegiven}), so authors should
 take this into consideration.
 
 

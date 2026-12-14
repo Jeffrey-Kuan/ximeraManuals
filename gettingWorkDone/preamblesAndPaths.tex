@@ -2,7 +2,7 @@
 
 \title{Preambles, input paths, and graphics paths}
 
-\author{Bart Snapp}
+\author{Bart Snapp and Jeffrey Kuan}
 
 \begin{document}
 \begin{abstract}
@@ -69,7 +69,8 @@ like:
   online.
 \end{warning}
 
-\paragraph{The special file \texttt{xmPreamble.tex}} is a preamble (macros file) that is \textbf{automatically loaded} by every  \verb!ximera! and \verb!xourse! file.
+\section*{The special file \texttt{xmPreamble.tex}}
+The special file \texttt{xmPreamble.tex} is a preamble (macros file) that is \textbf{automatically loaded} by every  \verb!ximera! and \verb!xourse! file.
 Since every \verb!*.tex! file with a \verb!ximera! and \verb!xourse! must compile, the
 preamble file must be accessible  by all files. The special file
 \verb!xmPreamble.tex! is found by all files that are at most three directories
@@ -88,7 +89,8 @@ and we are \textbf{automatically} loading any file it finds that is named \verb!
 
 
 
-\paragraph{The special folder \texttt{xmPictures/}} helps \verb!ximera! and  \verb!xourse! files find images.
+\section*{The special folder \texttt{xmPictures/}}
+The special folder \texttt{xmPictures/} helps \verb!ximera! and  \verb!xourse! files find images.
 We used \verb!\includegraphics! in \texttt{basicWorkSheet.tex} with code like:
 \begin{verbatim} 
 \begin{center}
@@ -119,7 +121,8 @@ With this code, Ximera files can find images.
 
 
 
-\paragraph{Input paths} allow you to load other documents into your files.
+\section*{Input paths}
+Input paths allow you to load other documents into your files.
 This is a less common use case for power-users, but we'll mention it here. You can surely avoid
 the use of such files with an enhanced preamble. However, for this document, we
 needed to input various TikZ files to help us draw our diagrams. Hence we

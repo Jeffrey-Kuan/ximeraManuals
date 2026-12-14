@@ -1,8 +1,19 @@
+% The manual as a tagged, accessible PDF.
+% The first line switches tagging on. It must come before \documentclass,
+% on one line. The website build leaves these lines out of its own copy of
+% this file (.github/web-copy.sh); this file is compiled with LuaLaTeX.
+  \DocumentMetadata{lang=en, pdfversion=2.0, pdfstandard=UA-2, testphase=latest, tagging-setup={math/setup=mathml-SE}, xmp/wtpdf={reuse=false, accessibility=false}}
+
+% In the folder TailorSwiftBot_Dec_2026 of this repository: heading levels,
+% math commands that say what the notation means (\xmabs, \xmunits, ...),
+% blanks, tables.
+\RequirePackage{TailorSwiftBot_Dec_2026}
+
 \documentclass[numbers,twoside,handout]{xourse}
 
 \title{User Manual}
 \date{\the\year}
-\author{Jim Fowler \and Jeff Kuan \and Jason Nowell \and Wim Obbels \and Bart Snapp}
+\author{Jim Fowler \and Jeffrey Kuan \and Jason Nowell \and Wim Obbels \and Bart Snapp}
 
 
 \pdfOnly{\usepackage{manual}}
@@ -37,7 +48,6 @@
 \activity{gettingWorkDone/graphics}
 \activity{gettingWorkDone/desmosAndGeogebra}
 \activity{gettingWorkDone/videos}
-\activity{gettingWorkDone/deploying}
 \activity{gettingWorkDone/commonIssues}
 
 \part{Answerables and progress}

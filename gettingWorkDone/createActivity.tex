@@ -2,7 +2,7 @@
 
 \title{Create an activity}
 
-\author{Bart Snapp}
+\author{Bart Snapp and Jeffrey Kuan}
 
 \begin{document}
 \begin{abstract}
@@ -50,7 +50,8 @@ You can see the source code for any of the activities above by appending
 
 We wish to write Ximera documents as simply as possible. Here are some tips.
 
-\paragraph{Give them descriptive file names} so that someone can figure out what file they are looking at. File names like \verb!problem1.tex! are usually less helpful than say, \verb!basicDerivativePractice1.tex!.
+\subsection*{Give them descriptive file names}
+Give them descriptive file names so that someone can figure out what file they are looking at. File names like \verb!problem1.tex! are usually less helpful than say, \verb!basicDerivativePractice1.tex!.
 In particular, all document  names used for Ximera must be web-safe! This means
     they:
     \begin{description}
@@ -66,7 +67,8 @@ In particular, all document  names used for Ximera must be web-safe! This means
     web-accessible documents must follow.
 
 
-\paragraph{Use basic \LaTeX} environments and commands like:
+\subsection*{Use basic \LaTeX}
+Use basic \LaTeX\ environments and commands like:
 \verb!enumerate!,
 \verb!itemize!,
 \verb!description!,
@@ -75,7 +77,8 @@ Macros made of basic \LaTeX\ commands are fine as long as you store them in
 \verb!xmPreamble.tex! or another file on your input path. This helps keep the headers very clean.
 
 
-\paragraph{Avoid manual formatting.} This means, that you shouldn't try to vertically space your content and you should use \LaTeX\ commands for semantic markup.
+\subsection*{Avoid manual formatting}
+This means, that you shouldn't try to vertically space your content and you should use \LaTeX\ commands for semantic markup.
 At the core of the Ximera philosophy is
 the principle of separating content from deployment. This means that the
 intellectual substance---the ideas, explanations, and activities---should
@@ -88,7 +91,8 @@ particular delivery method.
 With that said, our strategies for creating PDFs are to load a separate style
 file at the level of a \verb!xourse! file. Further formatting can be achieved via the command \verb!\pdfOnly!.
 
-\paragraph{Special Ximera documents and folders} are provided and are \textbf{automatically}
+\subsection*{Special Ximera documents and folders}
+Special Ximera documents and folders are provided and are \textbf{automatically}
 loaded by all files in the repository (assuming they are no more than three
 folders deep).
 \begin{description}
@@ -102,7 +106,8 @@ folders deep).
 
 
 
-\paragraph{If you use \texttt{\textbackslash maketitle},} please ensure you have a title and an abstract. Something like this will suffice:
+\subsection*{Using \texttt{\textbackslash maketitle}}
+If you use \texttt{\textbackslash maketitle}, please ensure you have a title and an abstract. Something like this will suffice:
 \begin{verbatim}
 \documentclass{ximera}
 \title{My groovy activity}

@@ -2,7 +2,7 @@
 
 \title{Printing with style}
 
-\author{Bart Snapp}
+\author{Bart Snapp and Jeffrey Kuan}
 
 \begin{document}
 \begin{abstract}
@@ -61,14 +61,16 @@ effects are only seen in the PDF:
 
 \section{The preamble versus printing styles}
 
-\paragraph{The preamble} is used to make the Ximera document compile. You include things like:
+\subsection*{The preamble}
+The preamble is used to make the Ximera document compile. You include things like:
 \begin{verbatim}
 \newcommand{\R}{\mathbb R}
 \renecommand{\vec}{\mathbf}
 \end{verbatim}
 
 
-\paragraph{The printing style} is used to make cosmetic changes to the PDF. They are only
+\subsection*{The printing style}
+The printing style is used to make cosmetic changes to the PDF. They are only
 included in the \verb!xourse! files and are enclosed in \verb!\pdfOnly!. For
 example the printstyles for this document are loaded with
 \begin{verbatim}

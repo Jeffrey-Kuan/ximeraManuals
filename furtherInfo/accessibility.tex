@@ -1,6 +1,6 @@
 \documentclass{ximera}
 
-\author{Bart Snapp and Jeff Kuan}
+\author{Bart Snapp and Jeffrey Kuan}
 
 \title{Accessibility}
 
@@ -12,9 +12,9 @@ Ximera strives to be accessible for all users.
 
 \section{Introduction}
 Ximera strives to be compliant with the Web Content Accessibility Guidelines (WCAG) 2.1 AA standard, as required by the United States
-Department of Education. These are the technical standards that will be required of public colleges and universities in April 2026, 
+Department of Education. These are the technical standards that will be required of public colleges and universities in April 2027, 
 according to the Department of Justice's interpretation of Title II of the Americans with Disabilities Act. 
-We are currently partnering with \link[Tailor Swift Bot]{https://tailorswiftbot.com/} 
+We are currently partnering with \link[BAWL-STEM]{https://bawl-stem.com/} 
 to ensure that our content meets these standards.
 
 Of course, meeting a technical standard does not imply that content will still be accessible to every user with a disability. 
@@ -26,49 +26,80 @@ without a manual human verification.
 
 \section{Current features}
 
-\paragraph{MathJax} is supported in Ximera.
-Webpages created with Ximera will have the mathematical content displayed in MathJax, which can be read with EquatIO. In principle, the webpage 
-can be edited so that screenreaders like NVDA, JAWS, VoiceOver and Narrator can read it directly. We would recommend checking if your
-institution licenses EquatIO for your students. 
+\subsection*{MathJax 4}
+MathJax 4 is supported in Ximera.
+Webpages created with Ximera will have the mathematical content displayed in MathJax 4, which can be read with the latest version of NVDA. In principle, the webpage 
+can be edited so that other screenreaders like JAWS, VoiceOver and Narrator can read it directly. We would recommend that your
+students use the latest version of NVDA, which is free. 
 
-\paragraph{Lists} can be compliant in Ximera.
-Using itemize, enumerate and description environments in \LaTeX\ will correctly create unordered, ordered and description lists (respectively) in HTML. We do not offer custom list labeling, although
-labels can be modified in the CSS file (this will be done later). The references list will be displayed as a description list, which is the \link[recommendation of the DAISY consortium]{http://kb.daisy.org/publishing/docs/html/bibliographies.html}.
+\subsection*{Lists}
+Lists can be compliant in Ximera.
+Using itemize, enumerate and description environments in \LaTeX\ will correctly create unordered, ordered and description lists (respectively) in HTML.
+The references list will be displayed as a description list, which is the \link[recommendation of the DAISY consortium]{http://kb.daisy.org/publishing/docs/html/bibliographies.html}.
 
-\paragraph{Desmos and Geogebra} have accessibility features.
+\subsection*{Desmos and Geogebra}
+Desmos and Geogebra have accessibility features.
 Ximera is able to embed both \link[Desmos]{https://www.desmos.com/accessibility} and \link[Geogebra]{https://help.geogebra.org/hc/en-us/articles/20048444963869-Accessibility} and support their accessibility features.
 
-
-\section{Upcoming features}
-
-\paragraph{MathML 4.0} will be supported.
-As of the current date (June 25, 2025), we are still waiting for the final release of MathML 4.0, which is planned for August 2025.
-One notable feature will be the ``intent'' environment, which allows the author to insert their intended text-to-speech for
-math symbols. For example, 
+\subsection*{MathML intent}
+MathML intent is supported.
+A formula can be written in more than one way, and a screen reader has to guess what the notation means. With
+MathML ``intent,'' the author says what is meant, and the screen reader reads that. For example,
 \[
 a(b+c) = ab + ac
 \]
 can be read as ``a times the quantity b plus c equals a b plus a c'' rather than ``a left paren b plus c right paren equals ab plus ac.''
-Historically, this would be called ``alternative text''; for a variety of reasons, that terminology is somewhat outdated. 
-We will add a \LaTeX\ command or environment, probably called \verb!intent!, that will insert the author's intended text-to-speech in the
-webpage. 
+With the commands that Ximera provides, \verb!\xmabs{x}! is read as
+``the absolute value of x'' rather than ``vertical bar x vertical bar,'' \verb!\xminv{f}(x)! is read as ``f inverse of x''
+rather than ``f to the negative one of x,'' and \verb!\xmcompose{f}{g}(x)! is read as ``f composed with g of x.''
+Historically, this would be called ``alternative text''; for a variety of reasons, that terminology is somewhat outdated.
+There are commands for units, absolute values, norms, points, intervals, vectors, functions and their inverses, and blanks
+to fill in, and an author can name a symbol of their own with \verb!\xmnewsymbol!. For anything else, the general command
+\verb!\MathMLintent! attaches the author's intended reading to a piece of a formula. The same commands
+work on the webpage and in the tagged PDF.
 
-\paragraph{Tables}
-will need to have headers and scopes from the \LaTeX\ code. This will soon be implemented with the \LaTeX\ package \verb!tabularray!. 
+\subsection*{Tables}
+Tables have headers and scopes from the \LaTeX\ code.
+Tables written with the \verb!tblr! environment of the \LaTeX\ package \verb!tabularray! tell a screen reader which cells are
+headers. The setting \verb!rowhead! marks the header rows and \verb!xmcolhead! marks the header columns, so that each data
+cell is announced with its row and column headers. The settings \verb!caption! and \verb!summary! give the table a caption
+and a summary.
 
+\subsection*{Theorems and problems}
+Theorems and problems begin with a real heading.
+The name of a theorem-like environment (``Theorem,'' ``Definition,'' ``Warning,'' and so on) and of a \verb!problem!,
+\verb!exercise!, \verb!question!, or \verb!exploration! used to be printed for the eye only. A screen reader user who moves
+through a page by its headings, which is the most common way to navigate, would pass over every theorem and every problem
+without knowing they were there. Each of these environments now starts with a heading that a screen reader can find. We
+made the following decisions.
 
-\paragraph{Headers} are requried for environments.
-The \verb!problem!, \verb!exercise!, and \verb!question! environments will need to have appropriate headers; same with theorem, proposition, etc. 
+\begin{description}
+  \item[The level is chosen for you.] The heading of a theorem or problem is one level below the section it is in, and an
+    environment inside another environment goes one level deeper still. Heading levels therefore never skip, and authors
+    do not set them.
+  \item[Headings have numbers.] A list of headings that all say ``Problem'' is of little use, so the heading reads
+    ``Problem 3'' or ``Theorem 1.'' Each kind of environment is counted on its own, straight through the page. A kind that
+    has no number in the PDF has none on the webpage either.
+  \item[References use the same number.] A \verb!\ref! to a label inside an environment gives the number in its heading,
+    so ``see Problem 3'' leads to the heading that says ``Problem 3.''
+  \item[A problem is announced by name.] The box around a problem takes its name from its heading, so a screen reader says
+    ``Problem 3'' on entering it.
+  \item[The PDF matches the webpage.] In the tagged PDF the same headings are present, one level below their section.
+\end{description}
 
+For authors, this means using the environments that Ximera provides. Text that is only made bold to look like a heading is
+not a heading, and a screen reader will not find it.
 
-\paragraph{Answer} will need to be supported.
-In the future, screen readers will be able to inform readers if their answers are correct or incorrect.  
+\subsection*{Answers}
+Answers are supported.
+A screen reader meets each answer box while reading the page, and when an answer is checked it tells the reader whether
+the answer is correct or incorrect. The same holds for multiple choice, select-all and word choice questions.
 
-\paragraph{Navigation} will be improved.
-We will work with experts at Ohio State University who have worked on the navigability of webpages. 
-
-
-
-
+\subsection*{Navigation}
+Navigation follows the structure of the page.
+Every page says what language it is in and has its title as its one top-level heading, with the headings below it in order
+and no level skipped. The table of contents is marked as such, so a screen reader can jump to it or past it. A link to
+another place on the same page, such as a reference to an equation or a theorem, says where it leads and moves the screen
+reader there.
 
 \end{document}

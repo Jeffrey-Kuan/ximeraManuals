@@ -2,7 +2,7 @@
 
 
 \title{Enter math answers with \textbackslash{}answer}
-\author{Bart Snapp}
+\author{Bart Snapp and Jeffrey Kuan}
 
 \begin{document}
 \begin{abstract}
@@ -71,7 +71,7 @@ to the \verb|\answer| command.
     example,
     the answer box \verb|\answer[tolerance=5]{100}| will accept anything in
     the range of $[95,105]$ as correct.
-  \item[\tt\bfseries format=string] validates \textit{words} typed into an
+  \item[{\tt\bfseries format=string}] validates \textit{words} typed into an
     answer box. Here \verb|$\answer[format=string]{Cat}$| will validate
     \verb!Cat!,
     \verb!cAt!,\verb!caT!, \verb!cat! all as
@@ -96,7 +96,8 @@ are for building custom validators and are beyond the scope of this document.
 \end{verbatim}
 \end{warning}
 
-\paragraph{Validating an answer} is achieved by client-side JavaScript. Around
+\section*{Validating an answer}
+Validating an answer is achieved by client-side JavaScript. Around
 one dozen algorithms check if the student's provided
 answer is mathematically equivalent to the content author's provided answer. If
 any report the answer as being correct, then it is marked as correct.
@@ -129,13 +130,15 @@ In abstract, each of these confounds are quite daunting. However, in practice,
 they can be mitigated via Ximera's design along with thought on the author's
 side when constructing problems.
 
-\paragraph{Student input} is reflected back to the student, in the sense that
+\section*{Student input}
+Student input is reflected back to the student, in the sense that
 Ximera tells the users what it thinks they are typing.
 In addition, we provide a math
 palette. Authors can assist students with input by ensuring that the required
 answer is not too difficult to type in.
 
-\paragraph{Ximera checks for equality} and is comprehensive in
+\section*{Ximera checks for equality}
+Ximera checks for equality and is comprehensive in
 practice, but that can be problematic when you want the answer in a specific
 \textit{form}. For example if you want students to sum numbers, you will have
 to use
@@ -147,7 +150,8 @@ to use
 For other specific forms, like factoring polynomials, you will need to use a
 custom validator.
 
-\paragraph{Ximera is open-source} and not designed for high-stakes assessment.
+\section*{Ximera is open-source}
+Ximera is open-source and not designed for high-stakes assessment.
 All content is
 open and students can find the source if they look hard enough. Moreover,
 answers can be exposed via right-click. This has the even more unfortunate
@@ -182,7 +186,8 @@ then in your document, you can write
 \end{exercise}
 \end{verbatim}
 
-\paragraph{Ricardson's theorem} forces the developers of Ximera to make a
+\section*{Richardson's theorem}
+Richardson's theorem forces the developers of Ximera to make a
 decision:
 \begin{itemize}
   \item To sometimes count correct submissions as incorrect.
@@ -197,7 +202,8 @@ believed that the student typed in the correct solution. The validator can
 surely be optimized further, but that will be for future research and
 development.
 
-\paragraph{Floating-point computations} are a fact-of-life when working with
+\section*{Floating-point computations}
+Floating-point computations are a fact-of-life when working with
 computers.
 
 \begin{verbatim}
@@ -218,7 +224,8 @@ arithmetic, see \link%
     Arithmetic}]
 {https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html}.
 
-\paragraph{Parenthesis around answer boxes} are good to use, especially if your
+\section*{Parenthesis around answer boxes}
+Parenthesis around answer boxes are good to use, especially if your
 answer is negative and part of an expression.
 
 Since the answer box is a different size than the answer you should use

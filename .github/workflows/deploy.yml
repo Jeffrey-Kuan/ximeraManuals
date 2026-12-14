@@ -118,6 +118,25 @@ jobs:
           done
           echo "size files present: $(find . -path ./node_modules -prune -o -name '*.xbb' -print | wc -l)"
 
+      # A tagged source is a .tex file that starts with \DocumentMetadata and
+      # loads TailorSwiftBot: ximeraUserManual.tex, the whole manual as one
+      # tagged PDF. The web build cannot take those lines, so it works from
+      # a copy without them (.github/web-copy.sh). The file as written is
+      # set aside for the PDF step further down. Only this run's checkout
+      # is changed; the file in the repository stays as it is.
+      - name: Make the web copies of tagged sources
+        run: |
+          keep="${RUNNER_TEMP:-/tmp}/tagged-sources"
+          rm -rf "$keep"; mkdir -p "$keep"
+          grep -rl --include='*.tex' --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=.tex4npm --exclude-dir=dist '^[[:space:]]*\\DocumentMetadata' . | sed 's|^\./||' > "$keep/list" || true
+          while read -r f; do
+            mkdir -p "$keep/$(dirname "$f")"
+            cp "$f" "$keep/$f"
+            bash .github/web-copy.sh "$keep/$f" "$f"
+            echo "web copy made: $f"
+          done < "$keep/list"
+          echo "tagged sources: $(wc -l < "$keep/list")"
+
       # latex/ holds the style files that xmPreamble.tex loads
       # (ximera-components.sty, xmintent.sty) and the accessibility settings
       # for the web page (ximera-components.4ht, xm-a11y.4ht, xm-links.4ht,
@@ -244,6 +263,47 @@ jobs:
           done < "$work/chapters"
           echo "tagged PDFs made: $made of $(wc -l < "$work/chapters")"
 
+      # The whole manual as one tagged PDF: each tagged source (set aside
+      # above), compiled as it is written, with LuaLaTeX and the same class
+      # files as the website (.tex4npm/texmf, from the npm packages). The
+      # PDF is published next to its page, as ximeraUserManual.pdf, and the
+      # course page gets a link to it. This works on a copy of the sources.
+      # If LaTeX reports errors, they are shown as a warning, no PDF is
+      # published, and the website is not stopped; the full log is in the
+      # download named "manual-pdf-log".
+      - name: Build the tagged PDF of the whole manual
+        run: |
+          root=$PWD
+          keep="${RUNNER_TEMP:-/tmp}/tagged-sources"
+          mkdir -p pdf-logs
+          [ -s "$keep/list" ] || { echo "No tagged source."; exit 0; }
+          work=$(mktemp -d)
+          tar -cf - --exclude=./node_modules --exclude=./dist --exclude=./.git --exclude=./.tex4npm --exclude=./pdf-logs . | tar -xf - -C "$work"
+          export TEXINPUTS="$root/.tex4npm/texmf//:$root/latex//:$root/TailorSwiftBot_Dec_2026//:"
+          lualatex --version | head -1
+          while read -r f; do
+            cp "$keep/$f" "$work/$f"
+            dir=$(dirname "$f"); name=$(basename "$f" .tex)
+            ok=yes
+            ( cd "$work/$dir" && latexmk -g -lualatex -interaction=nonstopmode -file-line-error -shell-escape "$name.tex" > "$name.latexmk.txt" 2>&1 ) || ok=no
+            mkdir -p "pdf-logs/$dir"
+            for ext in log latexmk.txt; do
+              [ -f "$work/$dir/$name.$ext" ] && cp "$work/$dir/$name.$ext" "pdf-logs/$dir/$name.$ext"
+            done
+            if [ "$ok" = yes ] && [ -s "$work/$dir/$name.pdf" ]; then
+              mkdir -p "dist/$dir"
+              cp "$work/$dir/$name.pdf" "dist/$dir/$name.pdf"
+              echo "tagged PDF made: $dir/$name.pdf ($(du -h "dist/$dir/$name.pdf" | cut -f1))"
+              grep -E 'Warning' "$work/$dir/$name.log" | sort | uniq -c | sort -rn | head -8 | cut -c1-150 || true
+              if [ -f "dist/$dir/$name.html" ]; then
+                sed -i "s|\\(<main class=\"ximera-content\"[^>]*>\\)|\\1<p class=\"tagged-pdf-link\"><a href=\"$name.pdf\">The whole manual as a tagged PDF</a></p>|" "dist/$dir/$name.html"
+              fi
+            else
+              echo "::warning::No tagged PDF for $f: LaTeX reported errors"
+              grep -A3 -E '^!|^[^ ]+:[0-9]+: ' "$work/$dir/$name.log" 2>/dev/null | grep -v '^--$' | head -60 | cut -c1-170 || true
+            fi
+          done < "$keep/list"
+
       # The build has no start page. Send visitors of the site's address to
       # the course page.
       - name: Add start page
@@ -294,6 +354,15 @@ jobs:
           name: website
           path: dist
           retention-days: 30
+
+      - name: Attach the log of the manual's PDF to this run
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: manual-pdf-log
+          path: pdf-logs
+          retention-days: 14
+          if-no-files-found: ignore
 
       - name: Upload site for GitHub Pages
         if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
