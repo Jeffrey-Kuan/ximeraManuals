@@ -12,7 +12,6 @@
 \RequirePackage[T1]{fontenc}
 %\RequirePackage{multicol}
 \RequirePackage{mathtools}
-\RequirePackage[framemethod=TikZ]{mdframed}
 \RequirePackage{pgf}
 \RequirePackage[skip=5pt plus1pt, indent=0pt]{parskip} %% FOR OUR VERTICAL SPACING
 \RequirePackage{fancyhdr}
@@ -100,7 +99,9 @@
 \newtheorem*{warning}{WARNING}
 \newtheorem*{question}{Question}
 
-\surroundwithmdframed[roundcorner=0pt, innertopmargin=10pt]{warning}  %% DO THIS IN CLS TOO!
+%% No frames from the package mdframed (round warning, and beside verbatim
+%% listings): it builds its frames with LaTeX's old list commands, which the
+%% tagged PDF does not accept ("Lonely \item").
 
 %% image environment
 %%\renewenvironment{image}[1][]{\begin{center}}{\end{center}}
@@ -109,20 +110,8 @@
 \NewEnviron{image}{% 
   \begin{center}\fbox{\BODY}\end{center}%  center
 }
-%\surroundwithmdframed[roundcorner=2pt]{image} 
 
 
-%% We should frame environments in the CLS
-\surroundwithmdframed[
-  linewidth=2pt,
-  outerlinewidth=3,
-  topline=false,
-  bottomline=false,
-  leftline=true,
-  rightline=false,
-  leftmargin=0,skipbelow=\baselineskip,skipabove=\baselineskip,
-  linecolor=black!20!white
-]{verbatim}
 
 
 
