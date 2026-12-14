@@ -20,6 +20,9 @@
 // A description is given to the nearest picture before it, and each picture
 // takes one description only.
 //
+// Each picture also gets a link, "Open this picture in a new tab" (see
+// openLink below).
+//
 // Loaded by answer-a11y.js.
 
 const described = new WeakSet();
@@ -73,8 +76,45 @@ function describe(details) {
   }
 }
 
+// A link under each picture that opens the picture by itself in a new tab.
+// On the page a picture is never wider than the text (src/custom.css), so a
+// wide drawing is scaled down and its labels can get small. In a tab of its
+// own it has its full size, and can be enlarged and scrolled both ways.
+// A photo's link goes to its file. A drawing is part of the page, not a file,
+// so its link goes to a copy of the drawing made here.
+const linked = new WeakSet();
+
+function openLink(pic) {
+  if (linked.has(pic)) return;
+  let href;
+  if (pic.tagName.toLowerCase() === 'img') {
+    href = pic.currentSrc || pic.src;
+  } else {
+    const copy = pic.cloneNode(true);
+    copy.removeAttribute('style');
+    if (!copy.getAttribute('xmlns')) copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    const xml = new XMLSerializer().serializeToString(copy);
+    href = URL.createObjectURL(new Blob([xml], { type: 'image/svg+xml' }));
+  }
+  if (!href) return;
+  linked.add(pic);
+  const p = document.createElement('p');
+  p.className = 'xm-open-picture';
+  const a = document.createElement('a');
+  a.href = href;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.textContent = 'Open this picture in a new tab';
+  p.append(a);
+  // After the picture's "Show Alt Text" block when it has one.
+  const next = pic.nextElementSibling;
+  const after = next && next.tagName.toLowerCase() === 'details' ? next : pic;
+  after.after(p);
+}
+
 function describeAll() {
   document.querySelectorAll('details').forEach(describe);
+  pictures().forEach(openLink);
 }
 
 describeAll();

@@ -380,3 +380,49 @@ table.tabularray th { font-weight: 600; background: #f4f4f4; }
 h4.theorem-like-heading {
   line-height: inherit;
 }
+
+/* ---- Narrow screens and high zoom (WCAG 1.4.10, Reflow) ----
+   At 400% zoom a page is 320 CSS pixels wide. Nothing below may make the
+   whole page scroll sideways. */
+
+/* Code listings are left as they are: their lines are neither wrapped nor
+   put in a scrolling box. A line longer than a narrow screen runs past its
+   edge. */
+
+/* A long web address, or a long piece of inline code, may break where it
+   reaches the edge. */
+main a,
+.obeylines-h,
+code.verb {
+  overflow-wrap: anywhere;
+}
+.obeylines-h {
+  white-space: normal;
+}
+
+/* A drawing (TikZ) or an embedded frame is never wider than the text; a
+   drawing keeps its proportions. */
+main svg {
+  max-width: 100%;
+  height: auto;
+}
+main iframe {
+  max-width: 100%;
+}
+
+/* The bar at the top: on a narrow screen the progress bar's label and
+   track are left out, and its percentage stays. */
+@media (max-width: 480px) {
+  .ximera-progress-label,
+  .ximera-progress-track {
+    display: none;
+  }
+}
+
+/* The link under a picture that opens it by itself in a new tab
+   (static/alt-a11y.js). */
+.xm-open-picture {
+  margin: 0.3em 0 0;
+  font-size: 0.9em;
+  text-align: left;
+}
