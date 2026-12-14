@@ -33,23 +33,27 @@
 \newlength{\xmcoverwidth}
 
 %% The cover for a screen reader (tagged PDF only; without \DocumentMetadata
-%% these three do nothing):
+%% these do nothing):
 %%   \xmcovertitle{...}  the title is one heading of level 1, read as
 %%                       "User Manual" (it is typeset as two lines);
 %%   \xmcovernopara      no paragraph tags for the line that holds the
 %%                       title, so that the heading is not inside a paragraph;
 %%   \xmcoverlogoalt     the alternative text of the logo.
+%%   \xmbackdiagramalt   the alternative text of the diagram on the back
+%%                       page (the same diagram as in "About Ximera").
 \IfDocumentMetadataTF
   {%
     \newcommand{\xmcovertitle}[1]{%
       \tagstructbegin{tag=H1,actualtext={User Manual}}\tagmcbegin{tag=H1}#1\tagmcend\tagstructend}
     \newcommand{\xmcovernopara}{\tagpdfparaOff}
     \newcommand{\xmcoverlogoalt}{\xmalt{Ximera}}
+    \newcommand{\xmbackdiagramalt}{\xmalt{A diagram read outward from the middle. A single LaTeX source file has arrows pointing left to a stack of three PDF documents, labelled "Various PDFs". An arrow points right from the source to a server, labelled "Deploy Server", and another from the server to a computer, labelled "Students Engage".}}
   }
   {%
     \newcommand{\xmcovertitle}[1]{#1}
     \newcommand{\xmcovernopara}{}
     \newcommand{\xmcoverlogoalt}{}
+    \newcommand{\xmbackdiagramalt}{}
   }
 
 \renewcommand{\descriptionlabel}[1]{\hspace{\labelsep}\sf\bfseries #1}  %% MAYBE ADD CLS
@@ -467,7 +471,7 @@ PDF textbooks, and	PDF solution manuals, and so on.
       \node[anchor=north] at (4,-.8) {Students};
       \node[anchor=north] at (4,-1.2) {Engage};
 
-  \end{tikzpicture}
+  \end{tikzpicture}\xmbackdiagramalt
 \end{center}
 The exact same source code used to create PDFs can also produce \textbf{interactive online
 activities} when deployed to a Ximera server. Students access this content via a
