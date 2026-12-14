@@ -19,8 +19,12 @@
 \renewcommand{\descriptionlabel}[1]{\hspace{\labelsep}\sf\bfseries #1}  %% MAYBE ADD CLS
 
 % Generate a random 4-digit number
-\pgfmathsetseed{\number\pdfuniformdeviate10000} % Initialize the random number generator with a seed
-\pgfmathtruncatemacro{\myrandom}{1000 + \pdfuniformdeviate 9000} % Random number between 1000 and 9999
+% Commented out: \pdfuniformdeviate exists only in pdfLaTeX, and the manual is
+% now compiled with LuaLaTeX (for the tagged PDF), where it is an undefined
+% control sequence. The number \myrandom was not used anywhere. To bring it
+% back with LuaLaTeX, write \uniformdeviate in place of \pdfuniformdeviate.
+% \pgfmathsetseed{\number\pdfuniformdeviate10000} % Initialize the random number generator with a seed
+% \pgfmathtruncatemacro{\myrandom}{1000 + \pdfuniformdeviate 9000} % Random number between 1000 and 9999
 
 \tikzset{>=stealth}
 \qrset{height=1cm}
@@ -301,8 +305,10 @@ XIMERA\quad FORM \quad 75567 \quad GIT \quad COMMIT \quad %\branch(
   \fi
 
 \pagestyle{empty}
+% \pagewidth and \pageheight are LuaLaTeX's names for pdfLaTeX's \pdfpagewidth
+% and \pdfpageheight; the manual is compiled with LuaLaTeX.
 \iflulu
-\pdfpagewidth=11.13in \pdfpageheight=9.75in \newgeometry{hmargin={1cm,1cm},vmargin={1.3175cm,0cm}}
+\pagewidth=11.13in \pageheight=9.75in \newgeometry{hmargin={1cm,1cm},vmargin={1.3175cm,0cm}}
 \else 
   \newgeometry{hmargin={1cm,1cm},vmargin={1cm,1cm}}
 \fi 
@@ -326,7 +332,7 @@ XIMERA\quad FORM \quad 75567 \quad GIT \quad COMMIT \quad %\branch(
   \small This document was typeset on \today. \hfill \Large\textsf{\ccbyncsa}\\
   \small\texttt{GIT COMMIT: \commit}\\
   \small Source: {\hypersetup{allcolors=txtcr}\docURL}\hfill developed in \textbf{XIMERA}\end{absolutelynopagebreak}
-\clearpage\pagecolor{white}\color{black}\unboldmath\normalfont\restoregeometry\colorlet{bkgndcr}{white}\colorlet{txtcr}{black}\pdfpagewidth=11in\pdfpageheight=8.5in 
+\clearpage\pagecolor{white}\color{black}\unboldmath\normalfont\restoregeometry\colorlet{bkgndcr}{white}\colorlet{txtcr}{black}\pagewidth=11in\pageheight=8.5in 
 \mbox{}
 \vspace{3cm}
 \begin{center}
@@ -352,7 +358,7 @@ XIMERA\quad FORM \quad 75567 \quad GIT \quad COMMIT \quad %\branch(
 \newcommand{\backCover}{
 \pagestyle{empty}
 \iflulu
-\pdfpagewidth=11.13in \pdfpageheight=9.75in \newgeometry{hmargin={1cm,1.3175cm},vmargin={1.3175cm,1cm}}
+\pagewidth=11.13in \pageheight=9.75in \newgeometry{hmargin={1cm,1.3175cm},vmargin={1.3175cm,1cm}}
 \else 
   \newgeometry{hmargin={1cm,1cm},vmargin={1cm,1cm}}
 \fi 
