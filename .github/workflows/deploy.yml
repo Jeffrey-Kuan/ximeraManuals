@@ -283,6 +283,10 @@ jobs:
           tar -cf - --exclude=./node_modules --exclude=./dist --exclude=./.tex4npm --exclude=./pdf-logs . | tar -xf - -C "$work"
           export TEXINPUTS="$root/.tex4npm/texmf//:$root/latex//:$root/TailorSwiftBot_Dec_2026//:"
           lualatex --version | head -1
+          # For the record: which branches the copy's .git knows, since
+          # manual.sty reads .git/refs/heads/main.
+          echo "branch being built: ${GITHUB_REF_NAME:-unknown}"
+          echo "in the copy, .git/refs/heads holds:"; ls -la "$work/.git/refs/heads/" 2>&1 || true
           while read -r f; do
             cp "$keep/$f" "$work/$f"
             dir=$(dirname "$f"); name=$(basename "$f" .tex)
