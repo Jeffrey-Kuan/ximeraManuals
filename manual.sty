@@ -16,6 +16,10 @@
 \RequirePackage[skip=5pt plus1pt, indent=0pt]{parskip} %% FOR OUR VERTICAL SPACING
 \RequirePackage{fancyhdr}
 
+%% The width of the cover's title, measured from the word "Manual" in the
+%% font in use (see \maketitle below).
+\newlength{\xmcoverwidth}
+
 \renewcommand{\descriptionlabel}[1]{\hspace{\labelsep}\sf\bfseries #1}  %% MAYBE ADD CLS
 
 % Generate a random 4-digit number
@@ -324,7 +328,11 @@ XIMERA\quad FORM \quad 75567 \quad GIT \quad COMMIT \quad %\branch(
   Resources for\\
   All \\
   \vspace*{-6cm}
-  \hspace*{-4cm}\rotatebox{15}{\resizebox{!}{8.7cm}{\begin{minipage}{1.1cm}\raggedleft User\\[-.2cm]\mbox{Manual}\end{minipage}}}\hfill
+  % The title box is as wide as the word "Manual" in the current font, so
+  % that "User" is flush right against the same edge. It was a fixed 1.1cm,
+  % which fits pdfLaTeX's fonts but is too narrow for LuaLaTeX's.
+  \settowidth{\xmcoverwidth}{Manual}%
+  \hspace*{-4cm}\rotatebox{15}{\resizebox{!}{8.7cm}{\begin{minipage}{\xmcoverwidth}\raggedleft User\\[-.2cm]\mbox{Manual}\end{minipage}}}\hfill
   
   \begin{center}
     \scalebox{3}{Fowler \textbullet\ Kuan \textbullet\ Nowell \textbullet\ Obbels \textbullet\ Snapp}
