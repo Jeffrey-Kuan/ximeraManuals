@@ -110,4 +110,17 @@ generates the image below:
 When you use TikZ for graphics, you don't need to worry about the
 \verb!\graphicspath! and your work is completely self-contained.
 
+\section{Describing pictures}
+
+To describe a picture, type \verb!\xmalt{...}! directly after it:
+\begin{verbatim}
+\begin{image}
+\includegraphics[width=5cm]{missionPatch.jpg}
+\xmalt{Describe the picture here.}
+\end{image}
+\end{verbatim}
+The author can use math mode in the alt text. The webpage will display the
+author's typed alt text under a ``show alt text'' toggle. This takes the role
+of `long descriptions' for complex images in accessibility guidelines.
+
 \end{document}
